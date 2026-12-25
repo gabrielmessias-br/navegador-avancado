@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Navegador Avançado — pesquise no Google e abra seus sites</title>
+<meta name="description" content="Navegador Avançado: pesquise no Google, abra seus sites favoritos, organize favoritos e histórico, com modo privado e modo escuro.">
+<meta name="theme-color" content="#4f46e5">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Navegador Avançado">
+<style>
+:root{--scale:1;--radius:18px}
+[data-theme="dark"]{--bg:#0b1026;--bg2:#171233;--card:rgba(255,255,255,.07);--card2:rgba(255,255,255,.11);--text:#f4f5ff;--muted:#b9bce0;--border:rgba(255,255,255,.14);--accent:#6366f1;--accent2:#8b5cf6;--input:#ffffff;--input-text:#171233}
+[data-theme="light"]{--bg:#eef1ff;--bg2:#e0e7ff;--card:rgba(255,255,255,.78);--card2:#ffffff;--text:#171233;--muted:#4b4f73;--border:rgba(23,18,51,.13);--accent:#4f46e5;--accent2:#7c3aed;--input:#ffffff;--input-text:#171233}
+*{box-sizing:border-box}
+html{font-size:calc(16px * var(--scale))}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--text);min-height:100vh;background:radial-gradient(900px 500px at 85% -10%,rgba(139,92,246,.45),transparent 60%),radial-gradient(800px 480px at -10% 0%,rgba(37,99,235,.5),transparent 60%),linear-gradient(160deg,var(--bg),var(--bg2));transition:background .3s,color .3s}
+a{color:inherit}
+.wrap{max-width:1060px;margin:0 auto;padding:18px 16px 48px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{width:52px;height:52px;border-radius:14px;box-shadow:0 8px 24px rgba(79,70,229,.45)}
+.brand h1{font-size:1.35rem;margin:0;line-height:1.1}
+.brand p{margin:2px 0 0;color:var(--muted);font-size:.85rem}
+.spacer{flex:1}
+.iconbtn{background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:12px;padding:9px 12px;cursor:pointer;font-size:.95rem}
+.iconbtn:hover{background:var(--card2)}
+.iconbtn[aria-pressed="true"]{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent}
+.hero{text-align:center;padding:38px 8px 10px}
+.clock{font-size:3.4rem;font-weight:800;letter-spacing:-.02em;line-height:1}
+.date{color:var(--muted);margin-top:6px;text-transform:capitalize}
+.greet{font-size:1.5rem;font-weight:700;margin:22px 0 4px}
+.sub{color:var(--muted);margin:0 0 22px}
+.search{display:flex;gap:8px;max-width:720px;margin:0 auto;background:var(--input);border-radius:999px;padding:6px;box-shadow:0 14px 38px rgba(0,0,0,.28)}
+.search input{flex:1;border:0;outline:0;background:transparent;color:var(--input-text);font-size:1.05rem;padding:10px 14px;min-width:0}
+.search button{border:0;cursor:pointer;border-radius:999px;padding:10px 22px;font-size:1rem;font-weight:700;color:#fff;background:linear-gradient(135deg,#2563eb,#7c3aed)}
+.search button:hover{filter:brightness(1.12)}
+.hint{color:var(--muted);font-size:.85rem;margin-top:10px}
+.private-banner{display:none;max-width:720px;margin:14px auto 0;background:rgba(251,191,36,.16);border:1px solid rgba(251,191,36,.55);color:var(--text);border-radius:14px;padding:10px 14px;font-size:.92rem}
+body.private .private-banner{display:block}
+.tabs{display:flex;gap:8px;justify-content:center;margin:30px 0 16px;flex-wrap:wrap}
+.tab{background:var(--card);border:1px solid var(--border);color:var(--text);padding:10px 20px;border-radius:999px;cursor:pointer;font-size:1rem;font-weight:600}
+.tab[aria-selected="true"]{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent}
+.panel{display:none}
+.panel.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:14px}
+.tile{position:relative;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px 8px 14px;text-align:center;cursor:pointer;transition:transform .15s,background .15s}
+.tile:hover{transform:translateY(-3px);background:var(--card2)}
+.tile .ic{width:52px;height:52px;margin:0 auto 10px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.45rem;font-weight:800;color:#fff}
+.tile .nm{font-weight:600;font-size:.95rem;word-break:break-word}
+.tile .dm{color:var(--muted);font-size:.72rem;margin-top:2px;word-break:break-all}
+.star{position:absolute;top:6px;right:8px;background:none;border:0;cursor:pointer;font-size:1.15rem;color:var(--muted);padding:4px}
+.star.on{color:#fbbf24}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px}
+.row{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--border)}
+.row:last-child{border-bottom:0}
+.row .grow{flex:1;min-width:0}
+.row .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .u{color:var(--muted);font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.smallbtn{background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:7px 12px;cursor:pointer}
+.smallbtn.danger:hover{background:#dc2626;color:#fff}
+.empty{text-align:center;color:var(--muted);padding:34px 10px}
+.addfav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.addfav input{flex:1;min-width:160px;border:1px solid var(--border);border-radius:12px;padding:11px 13px;background:var(--input);color:var(--input-text);font-size:1rem}
+.primary{border:0;cursor:pointer;border-radius:12px;padding:11px 18px;font-weight:700;color:#fff;background:linear-gradient(135deg,#2563eb,#7c3aed)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.toolbar .spacer{flex:1}
+.note{color:var(--muted);font-size:.85rem;text-align:center;max-width:760px;margin:30px auto 0;line-height:1.55}
+footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:18px}
+footer a{color:var(--muted)}
+#installBtn{display:none}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:#171233;color:#fff;border:1px solid rgba(255,255,255,.25);padding:12px 20px;border-radius:999px;transition:transform .3s;z-index:50;max-width:92vw;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+@media(max-width:560px){.clock{font-size:2.6rem}.greet{font-size:1.25rem}.search button{padding:10px 16px}.grid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img class="logo" src="icon-192.png" alt="Logo do Navegador Avançado">
+    <div class="brand"><h1>Navegador Avançado</h1><p>Pesquise no Google e abra seus sites</p></div>
+    <div class="spacer"></div>
+    <button class="iconbtn" id="zoomOut" title="Diminuir a página inicial" aria-label="Diminuir zoom">A−</button>
+    <button class="iconbtn" id="zoomIn" title="Aumentar a página inicial" aria-label="Aumentar zoom">A+</button>
+    <button class="iconbtn" id="privateBtn" aria-pressed="false" title="Modo privado: não salva histórico">🕶️ Privado</button>
+    <button class="iconbtn" id="themeBtn" title="Alternar modo escuro/claro" aria-label="Alternar tema">☀️</button>
+    <button class="iconbtn" id="shareBtn" title="Compartilhar o aplicativo">↗ Compartilhar</button>
+    <button class="iconbtn" id="installBtn" title="Instalar o aplicativo">⬇ Instalar app</button>
+  </header>
+
+  <section class="hero">
+    <div class="clock" id="clock">--:--</div>
+    <div class="date" id="date"></div>
+    <div class="greet" id="greet">Olá!</div>
+    <p class="sub">Para onde você quer ir hoje?</p>
+    <form class="search" id="searchForm" autocomplete="off">
+      <input id="q" type="search" placeholder="Pesquise no Google ou digite um site (ex.: youtube.com)" aria-label="Pesquisar no Google ou digitar um endereço">
+      <button type="submit">Pesquisar</button>
+    </form>
+    <p class="hint">Texto vira pesquisa no Google · endereço de site abre direto</p>
+    <div class="private-banner">🕶️ <strong>Modo privado ativo:</strong> suas pesquisas e sites não serão salvos no histórico deste aparelho.</div>
+  </section>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="inicio" aria-selected="true">🏠 Início</button>
+    <button class="tab" role="tab" data-tab="favoritos" aria-selected="false">⭐ Favoritos</button>
+    <button class="tab" role="tab" data-tab="historico" aria-selected="false">🕘 Histórico</button>
+  </nav>
+
+  <section class="panel active" id="panel-inicio">
+    <div class="grid" id="shortcuts"></div>
+  </section>
+
+  <section class="panel" id="panel-favoritos">
+    <form class="addfav" id="addFavForm">
+      <input id="favName" placeholder="Nome do favorito (ex.: Meu site)" aria-label="Nome do favorito">
+      <input id="favUrl" placeholder="Endereço (ex.: exemplo.com)" aria-label="Endereço do favorito">
+      <button class="primary" type="submit">＋ Adicionar favorito</button>
+    </form>
+    <div class="card" id="favList"></div>
+  </section>
+
+  <section class="panel" id="panel-historico">
+    <div class="toolbar"><strong>Suas pesquisas e sites recentes</strong><div class="spacer"></div>
+      <button class="smallbtn danger" id="clearHistory">🗑 Limpar histórico</button></div>
+    <div class="card" id="histList"></div>
+  </section>
+
+  <p class="note">Por segurança, sites como Google, YouTube e WhatsApp não permitem abrir dentro de outro aplicativo — por isso eles abrem em janela cheia, do jeito oficial deles. Seus favoritos e histórico ficam salvos só neste aparelho.</p>
+  <footer>Navegador Avançado · feito por Gabriel Messias · <a href="privacy.html">Política de privacidade</a></footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const LS={fav:"nav-favoritos",hist:"nav-historico",theme:"nav-tema",zoom:"nav-zoom"};
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let favorites=load(LS.fav,[]);
+let history=load(LS.hist,[]);
+let privateMode=false;
+
+const SHORTCUTS=[
+ {name:"Google",url:"https://www.google.com/",color:"#4285f4",letter:"G"},
+ {name:"YouTube",url:"https://www.youtube.com/",color:"#e62117",letter:"▶"},
+ {name:"Gmail",url:"https://mail.google.com/",color:"#c5221f",letter:"✉"},
+ {name:"WhatsApp Web",url:"https://web.whatsapp.com/",color:"#128c7e",letter:"✆"},
+ {name:"Facebook",url:"https://www.facebook.com/",color:"#1877f2",letter:"f"},
+ {name:"Instagram",url:"https://www.instagram.com/",color:"#c13584",letter:"◎"},
+ {name:"TikTok",url:"https://www.tiktok.com/",color:"#161823",letter:"♪"},
+ {name:"Wikipédia",url:"https://pt.wikipedia.org/",color:"#555555",letter:"W"},
+ {name:"Notícias",url:"https://news.google.com/?hl=pt-BR&gl=BR&ceid=BR:pt-419",color:"#f9ab00",letter:"📰"},
+ {name:"Google Maps",url:"https://maps.google.com/",color:"#34a853",letter:"📍"},
+ {name:"Google Tradutor",url:"https://translate.google.com/?hl=pt-BR",color:"#1a73e8",letter:"文"},
+ {name:"Clima",url:"https://www.google.com/search?q=clima+hoje",color:"#0288d1",letter:"☀"}
+];
+
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2600)}
+function domain(u){try{return new URL(u).hostname.replace(/^www\./,"")}catch(e){return u}}
+function isFav(u){return favorites.some(f=>f.url===u)}
+
+function recordHistory(title,url){
+  if(privateMode)return;
+  history=history.filter(h=>h.url!==url);
+  history.unshift({title,url,when:Date.now()});
+  history=history.slice(0,100);
+  save(LS.hist,history);renderHistory();
+}
+function openSite(title,url){
+  recordHistory(title,url);
+  window.open(url,"_blank","noopener");
+}
+function normalizeUrl(text){
+  let t=text.trim();
+  if(/^https?:\/\//i.test(t))return t;
+  // domínio simples: algo.com, algo.com.br/caminho (sem espaços)
+  if(!/\s/.test(t)&&/^[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(t)&&/\.[a-z]{2,}(\/|$)/i.test(t))
+    return "https://"+t;
+  return null;
+}
+$("#searchForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const text=$("#q").value.trim();
+  if(!text){toast("Digite uma pesquisa ou um site 🙂");return}
+  const url=normalizeUrl(text);
+  if(url){openSite(domain(url),url)}
+  else{openSite("Pesquisa: "+text,"https://www.google.com/search?q="+encodeURIComponent(text))}
+});
+
+/* abas */
+function showTab(name){
+  document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===name?"true":"false"));
+  document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id==="panel-"+name));
+}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
+const startTab=new URLSearchParams(location.search).get("tab");
+if(["inicio","favoritos","historico"].includes(startTab))showTab(startTab);
+
+/* atalhos */
+function renderShortcuts(){
+  $("#shortcuts").innerHTML=SHORTCUTS.map((s,i)=>`
+   <div class="tile" data-open="${i}" role="button" tabindex="0" aria-label="Abrir ${s.name}">
+     <button class="star ${isFav(s.url)?"on":""}" data-star="${i}" title="${isFav(s.url)?"Remover dos favoritos":"Adicionar aos favoritos"}" aria-label="Favoritar ${s.name}">${isFav(s.url)?"★":"☆"}</button>
+     <div class="ic" style="background:${s.color}">${s.letter}</div>
+     <div class="nm">${s.name}</div><div class="dm">${domain(s.url)}</div>
+   </div>`).join("");
+  document.querySelectorAll("[data-open]").forEach(el=>{
+    const s=SHORTCUTS[+el.dataset.open];
+    el.addEventListener("click",e=>{if(e.target.closest(".star"))return;openSite(s.name,s.url)});
+    el.addEventListener("keydown",e=>{if(e.key==="Enter")openSite(s.name,s.url)});
+  });
+  document.querySelectorAll("[data-star]").forEach(el=>el.addEventListener("click",()=>{
+    const s=SHORTCUTS[+el.dataset.star];toggleFav(s.name,s.url);
+  }));
+}
+function toggleFav(name,url){
+  if(isFav(url)){favorites=favorites.filter(f=>f.url!==url);toast("Removido dos favoritos")}
+  else{favorites.unshift({name,url});toast("⭐ Adicionado aos favoritos")}
+  save(LS.fav,favorites);renderShortcuts();renderFavs();
+}
+function renderFavs(){
+  const box=$("#favList");
+  if(!favorites.length){box.innerHTML='<div class="empty">Nenhum favorito ainda.<br>Toque na ☆ de um atalho ou adicione um site acima. ⭐</div>';return}
+  box.innerHTML=favorites.map((f,i)=>`
+   <div class="row"><div style="font-size:1.3rem">⭐</div>
+     <div class="grow"><div class="t"></div><div class="u"></div></div>
+     <button class="smallbtn" data-fopen="${i}">Abrir</button>
+     <button class="smallbtn danger" data-fdel="${i}">Remover</button></div>`).join("");
+  box.querySelectorAll(".row").forEach((row,i)=>{
+    row.querySelector(".t").textContent=favorites[i].name;
+    row.querySelector(".u").textContent=favorites[i].url;
+  });
+  box.querySelectorAll("[data-fopen]").forEach(b=>b.addEventListener("click",()=>{const f=favorites[+b.dataset.fopen];openSite(f.name,f.url)}));
+  box.querySelectorAll("[data-fdel]").forEach(b=>b.addEventListener("click",()=>{const f=favorites[+b.dataset.fdel];toggleFav(f.name,f.url)}));
+}
+$("#addFavForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const name=$("#favName").value.trim(),raw=$("#favUrl").value.trim();
+  if(!raw){toast("Digite o endereço do site");return}
+  const url=normalizeUrl(raw);
+  if(!url){toast("Endereço inválido — exemplo: exemplo.com");return}
+  if(isFav(url)){toast("Esse site já está nos favoritos ⭐");return}
+  favorites.unshift({name:name||domain(url),url});
+  save(LS.fav,favorites);renderShortcuts();renderFavs();
+  $("#favName").value="";$("#favUrl").value="";toast("⭐ Favorito adicionado");
+});
+
+/* histórico */
+function renderHistory(){
+  const box=$("#histList");
+  if(!history.length){box.innerHTML='<div class="empty">Nada por aqui ainda.<br>Suas pesquisas e sites abertos aparecem nesta lista. 🕘</div>';return}
+  box.innerHTML=history.map((h,i)=>`
+   <div class="row"><div style="font-size:1.2rem">🌐</div>
+     <div class="grow"><div class="t"></div><div class="u"></div></div>
+     <button class="smallbtn" data-hopen="${i}">Abrir</button></div>`).join("");
+  box.querySelectorAll(".row").forEach((row,i)=>{
+    const h=history[i],when=new Date(h.when).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+    row.querySelector(".t").textContent=h.title;
+    row.querySelector(".u").textContent=domain(h.url)+" · "+when;
+  });
+  box.querySelectorAll("[data-hopen]").forEach(b=>b.addEventListener("click",()=>{const h=history[+b.dataset.hopen];openSite(h.title,h.url)}));
+}
+$("#clearHistory").addEventListener("click",()=>{
+  if(!history.length){toast("O histórico já está vazio");return}
+  history=[];save(LS.hist,history);renderHistory();toast("🗑 Histórico apagado deste aparelho");
+});
+
+/* modo privado */
+$("#privateBtn").addEventListener("click",()=>{
+  privateMode=!privateMode;
+  document.body.classList.toggle("private",privateMode);
+  $("#privateBtn").setAttribute("aria-pressed",privateMode?"true":"false");
+  toast(privateMode?"🕶️ Modo privado ligado — nada será salvo no histórico":"Modo privado desligado");
+});
+
+/* tema */
+function applyTheme(t){
+  document.documentElement.dataset.theme=t;
+  $("#themeBtn").textContent=t==="dark"?"☀️":"🌙";
+  document.querySelector('meta[name="theme-color"]').content=t==="dark"?"#4f46e5":"#eef1ff";
+  save(LS.theme,t);
+}
+applyTheme(load(LS.theme,"dark"));
+$("#themeBtn").addEventListener("click",()=>applyTheme(document.documentElement.dataset.theme==="dark"?"light":"dark"));
+
+/* zoom da página inicial */
+let zoom=Math.min(1.4,Math.max(0.8,load(LS.zoom,1)));
+function applyZoom(){document.documentElement.style.setProperty("--scale",zoom);save(LS.zoom,zoom)}
+applyZoom();
+$("#zoomIn").addEventListener("click",()=>{zoom=Math.min(1.4,+(zoom+0.1).toFixed(2));applyZoom();toast("Zoom "+Math.round(zoom*100)+" %")});
+$("#zoomOut").addEventListener("click",()=>{zoom=Math.max(0.8,+(zoom-0.1).toFixed(2));applyZoom();toast("Zoom "+Math.round(zoom*100)+" %")});
+
+/* compartilhar */
+$("#shareBtn").addEventListener("click",async()=>{
+  const data={title:"Navegador Avançado",text:"Conheça o Navegador Avançado: pesquise no Google e abra seus sites favoritos.",url:location.href};
+  if(navigator.share){try{await navigator.share(data)}catch(e){}}
+  else{try{await navigator.clipboard.writeText(location.href);toast("🔗 Link copiado! Cole onde quiser compartilhar")}catch(e){toast(location.href)}}
+});
+
+/* instalar PWA */
+let deferredPrompt=null;
+window.addEventListener("beforeinstallprompt",e=>{
+  e.preventDefault();deferredPrompt=e;$("#installBtn").style.display="inline-block";
+});
+$("#installBtn").addEventListener("click",async()=>{
+  if(!deferredPrompt)return;
+  deferredPrompt.prompt();
+  const choice=await deferredPrompt.userChoice;
+  if(choice.outcome==="accepted")toast("🎉 Instalando o Navegador Avançado…");
+  deferredPrompt=null;$("#installBtn").style.display="none";
+});
+window.addEventListener("appinstalled",()=>{$("#installBtn").style.display="none";toast("✅ Navegador Avançado instalado!")});
+
+/* relógio, data e saudação */
+function tick(){
+  const now=new Date(),h=now.getHours();
+  $("#clock").textContent=now.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+  $("#date").textContent=now.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  $("#greet").textContent=h<6?"Boa madrugada! 🌙":h<12?"Bom dia! ☀️":h<18?"Boa tarde! 🌤️":"Boa noite! 🌙";
+}
+tick();setInterval(tick,15000);
+
+renderShortcuts();renderFavs();renderHistory();
+$("#q").focus();
+
+/* service worker (funciona offline) */
+if("serviceWorker" in navigator){
+  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+}
+</script>
+</body>
+</html>
